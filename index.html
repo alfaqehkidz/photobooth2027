@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mini Photobooth — First Day of School 2027 | Al Faqeh Kidz</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Montserrat untuk tipografi tebal & jelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk bunyi pengatup kamera & pemasa (tiada URL audio luaran) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Lucide Icons (SVG ringan) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --afq-red: #E31E24;
+            --afq-navy: #062356;
+            --afq-gold: #F7D469;
+            --afq-gold-dark: #C89B2B;
+            --afq-black: #111111;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 50%, #fff9e6 100%);
+            color: var(--afq-black);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Gaya Logo Rasmi ALFAQEH KiDZ */
+        .afq-logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            color: var(--afq-red);
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            text-shadow: 0 2px 0 rgba(227, 30, 36, 0.12);
+        }
+
+        .afq-logo .dot-i {
+            display: inline-block;
+            position: relative;
+            font-style: italic;
+            font-weight: 900;
+            text-transform: lowercase;
+            margin: 0 0.02em;
+        }
+
+        /* Titik segi empat tepat pada huruf i kecil */
+        .afq-logo .dot-i::before {
+            content: '';
+            position: absolute;
+            top: 0.06em;
+            left: 52%;
+            transform: translateX(-50%) skewX(-10deg);
+            width: 0.24em;
+            height: 0.2em;
+            background-color: var(--afq-red);
+            border-radius: 1px;
+        }
+
+        .afq-slogan {
+            font-family: 'Inter', sans-serif;
+            color: var(--afq-black);
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+        }
+
+        /* Tajuk Acara 3D Emas & Biru Diraja */
+        .event-title-3d {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            color: var(--afq-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            text-shadow:
+                0 1px 0 var(--afq-gold-dark),
+                0 2px 0 #9E7618,
+                0 3px 0 #062356,
+                0 5px 10px rgba(6, 35, 86, 0.35);
+            -webkit-text-stroke: 1px #062356;
+        }
+
+        /* Kesan kilat kamera */
+        @keyframes flashEffect {
+            0% { opacity: 0.95; }
+            100% { opacity: 0; }
+        }
+        .camera-flash {
+            animation: flashEffect 0.45s ease-out forwards;
+        }
+
+        /* Denyut penunjuk REC */
+        @keyframes recPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+        .rec-dot {
+            animation: recPulse 1s infinite;
+        }
+
+        /* Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(6, 35, 86, 0.2);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(6, 35, 86, 0.4);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- HEADER RASMI -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-blue-900/10 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Identiti Kiri: Logo & Slogan -->
+            <div class="flex flex-col">
+                <div class="afq-logo text-2xl sm:text-3xl md:text-4xl select-none">
+                    ALFAQEH K<span class="dot-i">ı</span>DZ
+                </div>
+                <div class="afq-slogan text-[8px] sm:text-[10px] md:text-xs mt-0.5 select-none">
+                    GENERASI HEBAT PINTAR SOLEH
+                </div>
+            </div>
+
+            <!-- Tindakan Kanan: Galeri & Butang Kunci Admin -->
+            <div class="flex items-center gap-2">
+                <button id="btnOpenGallery" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#062356] text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-[#0a3580] transition active:scale-95">
+                    <i data-lucide="images" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Galeri</span>
+                    <span id="galleryCountBadge" class="bg-[#F7D469] text-[#062356] text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="btnAdminLock" title="Mod Admin" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition active:scale-95 shadow-sm">
+                    <span id="adminLockIcon">🔐</span>
+                    <span class="hidden sm:inline" id="adminLockLabel">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER TAJUK ACARA -->
+    <section class="w-full bg-[#062356] text-white py-5 px-4 shadow-md relative overflow-hidden">
+        <!-- Corak hiasan latar -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#F7D469 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="event-title-3d text-2xl sm:text-4xl md:text-5xl tracking-wide leading-tight">
+                FIRST DAY OF SCHOOL 2027
+            </h1>
+            <p class="mt-2 text-xs sm:text-sm font-medium text-blue-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#F7D469]"></i>
+                    Sesi Persekolahan 2027
+                </span>
+                <span class="text-[#F7D469]">|</span>
+                <span class="inline-flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#F7D469]"></i>
+                    Lokasi: Tadika Al Faqeh Kidz
+                </span>
+            </p>
+        </div>
+    </section>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-6">
+
+        <!-- BARIS KAWALAN 1: CAWANGAN & MOD (FOTO/VIDEO) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <!-- Pilihan Cawangan -->
+            <div class="flex flex-col gap-1.5">
+                <label for="branchSelect" class="text-xs font-bold uppercase tracking-wider text-[#062356] flex items-center gap-1.5">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                    Pilih Cawangan
+                </label>
+                <select id="branchSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-[#062356] focus:outline-none focus:ring-2 focus:ring-[#062356] focus:border-transparent transition">
+                    <option value="VP">VP</option>
+                    <option value="KM">KM</option>
+                    <option value="U19">U19</option>
+                    <option value="BRP">BRP</option>
+                    <option value="DK">DK</option>
+                    <option value="Danau Kota A">Danau Kota A</option>
+                    <option value="Danau Kota B">Danau Kota B</option>
+                </select>
+            </div>
+
+            <!-- Penukar Mod Foto / Video -->
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#062356] flex items-center gap-1.5">
+                    <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
+                    Mod Tangkap
+                </span>
+                <div class="flex items-center gap-2">
+                    <div class="flex-1 grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+                        <button id="modePhotoBtn" class="py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-[#062356] text-white shadow-sm transition">
+                            <i data-lucide="camera" class="w-4 h-4"></i> Foto
+                        </button>
+                        <button id="modeVideoBtn" class="py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 hover:text-[#062356] transition">
+                            <i data-lucide="video" class="w-4 h-4"></i> Video
+                        </button>
+                    </div>
+                    <!-- Pilihan Durasi Video -->
+                    <select id="videoDurationSelect" class="hidden px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-[#062356] focus:outline-none focus:ring-2 focus:ring-[#062356]">
+                        <option value="5">5s</option>
+                        <option value="10">10s</option>
+                        <option value="15">15s</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- PILIHAN 4 SAIZ BINGKAI (GRID 2x2) -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#062356] flex items-center gap-1.5">
+                    <i data-lucide="frame" class="w-4 h-4"></i>
+                    Pilih Saiz Bingkai (Grid 2×2)
+                </h2>
+                <span id="frameSyncStatus" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Bingkai sedia
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3" id="frameSelectorGrid">
+                <!-- 1. Potret 4:5 -->
+                <button data-frame-id="p45" class="frame-option group relative rounded-xl border-2 border-[#062356] bg-blue-50/50 p-2.5 sm:p-3 text-left transition active:scale-[0.98] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-extrabold text-[#062356]">1) Potret (4:5)</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#F7D469] text-[#062356]">1024×1280</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600">Sesuai untuk hantaran Instagram & cetakan potret</div>
+                    <div class="mt-1 h-14 w-full flex items-center justify-center bg-white rounded-lg border border-slate-200 overflow-hidden">
+                        <div class="w-9 h-11 border-2 border-dashed border-[#062356]/40 rounded flex items-center justify-center text-[9px] font-bold text-[#062356]/60">4:5</div>
+                    </div>
+                </button>
+
+                <!-- 2. Landskap 4:3 -->
+                <button data-frame-id="l43" class="frame-option group relative rounded-xl border-2 border-slate-200 bg-white hover:border-[#062356]/50 p-2.5 sm:p-3 text-left transition active:scale-[0.98] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-extrabold text-[#062356]">2) Landskap (4:3)</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">1280×960</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600">Sesuai untuk foto berkumpulan & kelas</div>
+                    <div class="mt-1 h-14 w-full flex items-center justify-center bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                        <div class="w-14 h-10 border-2 border-dashed border-[#062356]/40 rounded flex items-center justify-center text-[9px] font-bold text-[#062356]/60">4:3</div>
+                    </div>
+                </button>
+
+                <!-- 3. Potret 16:9 (9:16) -->
+                <button data-frame-id="p916" class="frame-option group relative rounded-xl border-2 border-slate-200 bg-white hover:border-[#062356]/50 p-2.5 sm:p-3 text-left transition active:scale-[0.98] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-extrabold text-[#062356]">3) Potret (9:16)</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">900×1600</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600">Sesuai untuk Story, Reels & TikTok</div>
+                    <div class="mt-1 h-14 w-full flex items-center justify-center bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                        <div class="w-7 h-12 border-2 border-dashed border-[#062356]/40 rounded flex items-center justify-center text-[9px] font-bold text-[#062356]/60">9:16</div>
+                    </div>
+                </button>
+
+                <!-- 4. Landskap 16:9 -->
+                <button data-frame-id="l169" class="frame-option group relative rounded-xl border-2 border-slate-200 bg-white hover:border-[#062356]/50 p-2.5 sm:p-3 text-left transition active:scale-[0.98] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-extrabold text-[#062356]">4) Landskap (16:9)</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">1600×900</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600">Sesuai untuk paparan skrin lebar & TV</div>
+                    <div class="mt-1 h-14 w-full flex items-center justify-center bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                        <div class="w-16 h-9 border-2 border-dashed border-[#062356]/40 rounded flex items-center justify-center text-[9px] font-bold text-[#062356]/60">16:9</div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- STUDIO KAMERA & BINGKAI LANGSUNG -->
+        <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200/80 flex flex-col items-center gap-4">
+            <!-- Baris Info Atas Viewfinder -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#062356]/10 text-[#062356] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="activeCameraStatus">Mod Sedia</span>
+                    </span>
+                    <span id="activeBranchBadge" class="px-2.5 py-1 rounded-full bg-[#F7D469]/40 text-[#062356] font-bold">
+                        Cawangan: VP
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Pemasa -->
+                    <button id="btnTimerCycle" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center gap-1 transition">
+                        <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                        <span id="timerLabel">0s</span>
+                    </button>
+                    <!-- Tukar Kamera Depan/Belakang -->
+                    <button id="btnSwitchCamera" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center gap-1 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Tukar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bekas Kanvas / Viewfinder Responsif -->
+            <div id="viewfinderWrapper" class="relative w-full max-w-md mx-auto bg-slate-900 rounded-2xl overflow-hidden shadow-inner border-4 border-[#062356] flex items-center justify-center transition-all duration-300" style="aspect-ratio: 4 / 5;">
+                <!-- Kanvas Komposit Langsung (Video/Foto + Bingkai) -->
+                <canvas id="previewCanvas" class="w-full h-full object-contain block"></canvas>
+
+                <!-- Tindanan Video Tersembunyi untuk WebRTC -->
+                <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+
+                <!-- Tindanan Countdown Pemasa -->
+                <div id="countdownOverlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center z-20">
+                    <span id="countdownNumber" class="text-8xl font-black text-[#F7D469] drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)]">3</span>
+                </div>
+
+                <!-- Penunjuk Rakaman Video (REC) -->
+                <div id="recIndicator" class="hidden absolute top-3 left-3 z-20 flex items-center gap-2 bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-extrabold tracking-wider shadow">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white rec-dot"></span>
+                    <span>REC</span>
+                    <span id="recTimerText" class="font-mono text-[11px]">00:00 / 00:05</span>
+                </div>
+
+                <!-- Tindanan Kilat Kamera -->
+                <div id="flashOverlay" class="hidden absolute inset-0 bg-white pointer-events-none z-30"></div>
+            </div>
+
+            <!-- Kawalan Zum & Posisi Gambar (Atas/Bawah & Kiri/Kanan) -->
+            <div class="w-full max-w-md flex flex-col gap-2 px-2">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="zoom-out" class="w-4 h-4 text-slate-500"></i>
+                    <input id="zoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" class="flex-1 accent-[#062356] cursor-pointer">
+                    <i data-lucide="zoom-in" class="w-4 h-4 text-slate-500"></i>
+                    <span id="zoomValueLabel" class="text-xs font-bold text-[#062356] w-10 text-right">1.0x</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold text-slate-600 w-16">Atas/Bawah</span>
+                    <input id="panYSlider" type="range" min="-50" max="50" step="1" value="0" class="flex-1 accent-[#E31E24] cursor-pointer">
+                    <span id="panYValueLabel" class="text-[11px] font-bold text-[#062356] w-10 text-right">0%</span>
+                    <button id="btnResetAdjust" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 transition">Reset</button>
+                </div>
+                <p class="text-[10px] text-slate-400 text-center">Tip: Seret (drag) gambar terus di atas bingkai untuk laras atas/bawah/kiri/kanan.</p>
+            </div>
+
+            <!-- Butang Tindakan Utama -->
+            <div class="w-full max-w-md flex flex-col gap-3">
+                <!-- Baris Butang Utama: Snap & Save Terus -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button id="btnCapture" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#E31E24] to-[#c9141a] hover:from-[#c9141a] hover:to-[#a80f14] text-white font-black text-sm sm:text-base tracking-wide shadow-lg shadow-red-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <i data-lucide="camera" class="w-5 h-5" id="btnCaptureIcon"></i>
+                        <span id="btnCaptureText">SNAP FOTO</span>
+                    </button>
+                    <button id="btnQuickSave" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#062356] to-[#0a3580] hover:from-[#041a40] hover:to-[#062356] text-white font-black text-sm sm:text-base tracking-wide shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <i data-lucide="save" class="w-5 h-5"></i>
+                        <span>SIMPAN & MUAT TURUN</span>
+                    </button>
+                </div>
+
+                <!-- Pilihan Sumber Kamera Alternatif -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="btnStartLiveCam" class="py-2.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#062356] text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-blue-200/80">
+                        <i data-lucide="video" class="w-4 h-4"></i>
+                        <span>Kamera Langsung</span>
+                    </button>
+                    <label class="cursor-pointer py-2.5 px-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-slate-200">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        <span>Kamera Peranti</span>
+                        <input id="inputDeviceCamera" type="file" accept="image/*" capture="user" class="hidden">
+                    </label>
+                    <label class="cursor-pointer py-2.5 px-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition border border-slate-200">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        <span>Pilih Galeri</span>
+                        <input id="inputGalleryFile" type="file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="w-full py-4 text-center text-[11px] text-slate-500 border-t border-slate-200/60 bg-white/60">
+        © 2027 Tadika Al Faqeh Kidz — Generasi Hebat Pintar Soleh
+    </footer>
+
+    <!-- MODAL PRATONTON HASIL (FOTO / VIDEO) -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="px-5 py-3.5 bg-[#062356] text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base">Hasil Tangkap Anda</h3>
+                    <p id="resultMetaText" class="text-[11px] text-blue-200">Cawangan VP • Auto-disimpan</p>
+                </div>
+                <button id="btnCloseResult" class="p-1.5 rounded-full hover:bg-white/15 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-100 flex-1 overflow-auto flex items-center justify-center">
+                <img id="resultImage" class="hidden max-h-[55vh] w-auto rounded-xl shadow-md object-contain" alt="Hasil Foto">
+                <video id="resultVideo" controls playsinline class="hidden max-h-[55vh] w-auto rounded-xl shadow-md"></video>
+            </div>
+            <div class="p-4 bg-white border-t border-slate-200 flex items-center gap-2">
+                <button id="btnDownloadResult" class="flex-1 py-3 rounded-xl bg-[#062356] hover:bg-[#0a3580] text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> Muat Turun
+                </button>
+                <button id="btnRetakeResult" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                    Ambil Semula
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GALERI SISTEM (IndexedDB) -->
+    <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 bg-[#062356] text-white flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="images" class="w-5 h-5 text-[#F7D469]"></i>
+                    <h3 class="font-bold text-base">Galeri First Day of School 2027</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="galleryBranchFilter" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-semibold border border-white/25 focus:outline-none">
+                        <option value="ALL" class="text-slate-900">Semua Cawangan</option>
+                        <option value="VP" class="text-slate-900">VP</option>
+                        <option value="KM" class="text-slate-900">KM</option>
+                        <option value="U19" class="text-slate-900">U19</option>
+                        <option value="BRP" class="text-slate-900">BRP</option>
+                        <option value="DK" class="text-slate-900">DK</option>
+                        <option value="Danau Kota A" class="text-slate-900">Danau Kota A</option>
+                        <option value="Danau Kota B" class="text-slate-900">Danau Kota B</option>
+                    </select>
+                    <button id="btnCloseGallery" class="p-1.5 rounded-full hover:bg-white/15 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="galleryGridContainer" class="p-4 bg-slate-50 flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <!-- Item galeri dijana secara dinamik -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PIN ADMIN -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center flex flex-col gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-[#062356]/10 text-[#062356] flex items-center justify-center mx-auto text-2xl">
+                🔐
+            </div>
+            <div>
+                <h3 class="font-extrabold text-lg text-[#062356]">Akses Admin</h3>
+                <p class="text-xs text-slate-500 mt-1">Masukkan PIN 6-digit untuk membuka tetapan bingkai & Google Drive.</p>
+            </div>
+            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.5em] text-xl font-black py-3 rounded-xl border-2 border-slate-200 focus:border-[#062356] focus:outline-none">
+            <div class="flex gap-2">
+                <button id="btnCancelPin" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">Batal</button>
+                <button id="btnSubmitPin" class="flex-1 py-2.5 rounded-xl bg-[#062356] text-white font-bold text-sm hover:bg-[#0a3580] transition">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL ADMIN (Hanya dipaparkan selepas PIN sah) -->
+    <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="px-5 py-4 bg-[#062356] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span>🔐</span>
+                    <h3 class="font-bold text-base">Panel Pengurusan Admin</h3>
+                </div>
+                <button id="btnCloseAdminPanel" class="p-1.5 rounded-full hover:bg-white/15 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex flex-col gap-6">
+                <!-- a) Tetapan URL Google Apps Script (GAS) -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col gap-3">
+                    <h4 class="font-bold text-sm text-[#062356] flex items-center gap-2">
+                        <i data-lucide="link" class="w-4 h-4"></i>
+                        1. URL Web App Google Apps Script (GAS)
+                    </h4>
+                    <input id="adminGasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#062356]">
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnSaveGasUrl" class="px-4 py-2 rounded-xl bg-[#062356] text-white text-xs font-bold hover:bg-[#0a3580] transition">
+                            Simpan URL & Muat Bingkai
+                        </button>
+                        <button id="btnCopyShareLink" class="px-4 py-2 rounded-xl bg-[#F7D469] text-[#062356] text-xs font-bold hover:brightness-95 transition flex items-center gap-1.5">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Salin Pautan Pengguna (?gas=...)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- b) Muat Naik 4 Bingkai Rasmi -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-bold text-sm text-[#062356] flex items-center gap-2">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            2. Muat Naik 4 Bingkai Rasmi (PNG/JPG)
+                        </h4>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input id="chkFloodFill" type="checkbox" checked class="rounded accent-[#062356] w-4 h-4">
+                            Flood-fill lutsinar (ruang tengah putih sahaja)
+                        </label>
+                    </div>
+
+                    <!-- Muat naik sekaligus -->
+                    <label class="cursor-pointer w-full py-3 border-2 border-dashed border-[#062356]/30 rounded-xl bg-white hover:bg-blue-50/40 text-center text-xs font-bold text-[#062356] transition">
+                        Klik untuk pilih 4 fail bingkai sekaligus (auto-padan ikut nisbah aspek)
+                        <input id="inputBulkFrames" type="file" accept="image/png,image/jpeg" multiple class="hidden">
+                    </label>
+
+                    <!-- Muat naik berasingan -->
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#062356] flex flex-col gap-1 transition">
+                            <span class="font-bold text-[#062356]">Potret 4:5 (1024×1280)</span>
+                            <span id="statusFrame_p45" class="text-[10px] text-slate-500">Laluan asal aktif</span>
+                            <input type="file" accept="image/png,image/jpeg" data-upload-frame="p45" class="hidden single-frame-input">
+                        </label>
+                        <label class="cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#062356] flex flex-col gap-1 transition">
+                            <span class="font-bold text-[#062356]">Landskap 4:3 (1280×960)</span>
+                            <span id="statusFrame_l43" class="text-[10px] text-slate-500">Laluan asal aktif</span>
+                            <input type="file" accept="image/png,image/jpeg" data-upload-frame="l43" class="hidden single-frame-input">
+                        </label>
+                        <label class="cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#062356] flex flex-col gap-1 transition">
+                            <span class="font-bold text-[#062356]">Potret 9:16 (900×1600)</span>
+                            <span id="statusFrame_p916" class="text-[10px] text-slate-500">Laluan asal aktif</span>
+                            <input type="file" accept="image/png,image/jpeg" data-upload-frame="p916" class="hidden single-frame-input">
+                        </label>
+                        <label class="cursor-pointer p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#062356] flex flex-col gap-1 transition">
+                            <span class="font-bold text-[#062356]">Landskap 16:9 (1600×900)</span>
+                            <span id="statusFrame_l169" class="text-[10px] text-slate-500">Laluan asal aktif</span>
+                            <input type="file" accept="image/png,image/jpeg" data-upload-frame="l169" class="hidden single-frame-input">
+                        </label>
+                    </div>
+
+                    <button id="btnSyncFramesToDrive" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        Simpan Semua Bingkai ke Google Drive (_FRAMES)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <script>
+        /**
+         * =====================================================================
+         * KONFIGURASI & PEMALAR UTAMA
+         * =====================================================================
+         */
+        const ADMIN_PIN = '961396';
+        const DB_NAME = 'AFQ_Photobooth_2027_DB';
+        const DB_VERSION = 1;
+        const STORE_MEDIA = 'media';
+        const STORE_FRAMES = 'frames';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxgiKPrg1oVgnTwalUqKLjpSZyjG5GzrSyS9EekAHhGmG6sta0ozji8_HMWPukS3Da0Qg/exec';
+
+        const FRAME_SPECS = {
+            p45:  { id: 'p45',  label: 'Potret (4:5)',     width: 1024, height: 1280, ratio: 4 / 5 },
+            l43:  { id: 'l43',  label: 'Landskap (4:3)',   width: 1280, height: 960,  ratio: 4 / 3 },
+            p916: { id: 'p916', label: 'Potret (9:16)',    width: 900,  height: 1600, ratio: 9 / 16 },
+            l169: { id: 'l169', label: 'Landskap (16:9)',  width: 1600, height: 900,  ratio: 16 / 9 }
+        };
+
+        /**
+         * =====================================================================
+         * KEADAAN APLIKASI (STATE)
+         * =====================================================================
+         */
+        const state = {
+            selectedFrameId: 'p45',
+            selectedBranch: 'VP',
+            captureMode: 'photo', // 'photo' | 'video'
+            videoDurationSec: 5,
+            timerSec: 0, // 0, 3, 5
+            zoomLevel: 1.0,
+            panX: 0, // % daripada lebar kanvas (-50 hingga 50)
+            panY: 0, // % daripada tinggi kanvas (-50 hingga 50)
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            dragStartPanX: 0,
+            dragStartPanY: 0,
+            facingMode: 'user', // 'user' | 'environment'
+            isLiveCamActive: false,
+            stream: null,
+            animationFrameId: null,
+            mediaRecorder: null,
+            recordedChunks: [],
+            recIntervalId: null,
+            staticImage: null, // Jika pengguna pilih dari galeri / kamera peranti
+            gasUrl: '',
+            frames: {}, // { p45: HTMLImageElement, ... }
+            frameDataUrls: {}, // Untuk simpanan IndexedDB & upload GAS
+            db: null,
+            lastResultBlob: null,
+            lastResultUrl: null,
+            lastResultFilename: ''
+        };
+
+        /**
+         * =====================================================================
+         * UTILITI: TOAST NOTIFICATION & AUDIO (Tone.js)
+         * =====================================================================
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgMap = {
+                info: 'bg-[#062356] text-white',
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-red-600 text-white'
+            };
+            toast.className = `${bgMap[type] || bgMap.info} pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function playBeep(freq = 880, duration = 0.08) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.05, sustain: 0, release: 0.05 }
+                }).toDestination();
+                synth.triggerAttackRelease(freq, duration);
+            } catch (err) {
+                // Abaikan jika pelayar menyekat audio sebelum interaksi
+            }
+        }
+
+        function playShutterSound() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                Tone.start();
+                const noise = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.002, decay: 0.06, sustain: 0 }
+                }).toDestination();
+                noise.triggerAttackRelease('0.06');
+            } catch (err) {}
+        }
+
+        /**
+         * =====================================================================
+         * PANGKALAN DATA LOKAL (IndexedDB)
+         * =====================================================================
+         */
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_MEDIA)) {
+                        const mediaStore = db.createObjectStore(STORE_MEDIA, { keyPath: 'id', autoIncrement: true });
+                        mediaStore.createIndex('branch', 'branch', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains(STORE_FRAMES)) {
+                        db.createObjectStore(STORE_FRAMES, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    state.db = e.target.result;
+                    resolve(state.db);
+                };
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveMediaToDB(record) {
+            if (!state.db) return;
+            return new Promise((resolve, reject) => {
+                const tx = state.db.transaction(STORE_MEDIA, 'readwrite');
+                tx.objectStore(STORE_MEDIA).add(record);
+                tx.oncomplete = () => resolve();
+                tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function getAllMediaFromDB() {
+            if (!state.db) return [];
+            return new Promise((resolve) => {
+                const tx = state.db.transaction(STORE_MEDIA, 'readonly');
+                const req = tx.objectStore(STORE_MEDIA).getAll();
+                req.onsuccess = () => resolve((req.result || []).reverse());
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        async function saveFrameToDB(frameId, dataUrl) {
+            if (!state.db) return;
+            return new Promise((resolve) => {
+                const tx = state.db.transaction(STORE_FRAMES, 'readwrite');
+                tx.objectStore(STORE_FRAMES).put({ id: frameId, dataUrl, updatedAt: Date.now() });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        }
+
+        async function getFramesFromDB() {
+            if (!state.db) return {};
+            return new Promise((resolve) => {
+                const tx = state.db.transaction(STORE_FRAMES, 'readonly');
+                const req = tx.objectStore(STORE_FRAMES).getAll();
+                req.onsuccess = () => {
+                    const map = {};
+                    (req.result || []).forEach(item => { map[item.id] = item.dataUrl; });
+                    resolve(map);
+                };
+                req.onerror = () => resolve({});
+            });
+        }
+
+        /**
+         * =====================================================================
+         * PENJANA BINGKAI LALAI (ALA ALAT TULIS SEKOLAH, BERSIH TANPA LABEL PERANAN)
+         * =====================================================================
+         */
+        function drawStationeryDecorations(ctx, w, h, border, topBand, bottomBand) {
+            const unit = Math.min(w, h);
+            const scale = unit / 1000;
+
+            // 1. Pensel Kuning (Sudut Kiri Bawah)
+            ctx.save();
+            ctx.translate(border * 0.9, h - bottomBand * 0.85);
+            ctx.rotate(-Math.PI / 5);
+            ctx.scale(scale * 1.15, scale * 1.15);
+            ctx.fillStyle = '#F7D469';
+            ctx.fillRect(-18, -70, 36, 110);
+            ctx.fillStyle = '#E5B93C';
+            ctx.fillRect(0, -70, 18, 110);
+            ctx.fillStyle = '#F472B6';
+            ctx.fillRect(-18, 40, 36, 22);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.fillRect(-18, 32, 36, 10);
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.moveTo(-18, -70);
+            ctx.lineTo(18, -70);
+            ctx.lineTo(0, -108);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#1E293B';
+            ctx.beginPath();
+            ctx.moveTo(-6, -95);
+            ctx.lineTo(6, -95);
+            ctx.lineTo(0, -108);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Pembaris Segi Tiga (Sudut Kanan Atas)
+            ctx.save();
+            ctx.translate(w - border * 0.85, topBand * 0.95);
+            ctx.rotate(Math.PI / 8);
+            ctx.scale(scale * 1.1, scale * 1.1);
+            ctx.fillStyle = '#38BDF8';
+            ctx.strokeStyle = '#0284C7';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-95, 0);
+            ctx.lineTo(0, 95);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#062356';
+            ctx.beginPath();
+            ctx.moveTo(-18, 18);
+            ctx.lineTo(-55, 18);
+            ctx.lineTo(-18, 55);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 3. Buku Nota Mini (Sudut Kiri Atas)
+            ctx.save();
+            ctx.translate(border * 1.05, topBand * 0.52);
+            ctx.rotate(-Math.PI / 10);
+            ctx.scale(scale * 0.95, scale * 0.95);
+            ctx.fillStyle = '#E31E24';
+            ctx.beginPath();
+            ctx.roundRect(-34, -40, 68, 80, 8);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(-20, -24, 40, 22);
+            ctx.fillStyle = '#062356';
+            ctx.fillRect(-14, -17, 28, 4);
+            ctx.fillRect(-14, -10, 20, 4);
+            ctx.strokeStyle = '#F7D469';
+            ctx.lineWidth = 5;
+            for (let y = -28; y <= 28; y += 18) {
+                ctx.beginPath();
+                ctx.moveTo(-40, y);
+                ctx.lineTo(-26, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 4. Kapal Terbang Kertas (Sudut Kanan Bawah)
+            ctx.save();
+            ctx.translate(w - border * 1.05, h - bottomBand * 0.65);
+            ctx.rotate(-Math.PI / 12);
+            ctx.scale(scale * 1.05, scale * 1.05);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(-45, 15);
+            ctx.lineTo(48, -22);
+            ctx.lineTo(5, 35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#CBD5E1';
+            ctx.beginPath();
+            ctx.moveTo(-8, 18);
+            ctx.lineTo(48, -22);
+            ctx.lineTo(5, 35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 5. Bintang-bintang Emas Kecil
+            const stars = [
+                [border * 2.1, topBand * 0.3],
+                [w - border * 2.2, topBand * 0.32],
+                [border * 1.9, h - bottomBand * 0.25],
+                [w - border * 1.9, h - bottomBand * 0.28]
+            ];
+            ctx.fillStyle = '#F7D469';
+            stars.forEach(([sx, sy]) => {
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.scale(scale * 0.85, scale * 0.85);
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const r = 14;
+                    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function generateDefaultFrameCanvas(spec) {
+            const c = document.createElement('canvas');
+            c.width = spec.width;
+            c.height = spec.height;
+            const ctx = c.getContext('2d');
+
+            const w = c.width;
+            const h = c.height;
+            const border = Math.round(Math.min(w, h) * 0.048);
+
+            ctx.fillStyle = '#062356';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = 'rgba(247, 212, 105, 0.14)';
+            const step = Math.round(Math.min(w, h) * 0.035);
+            for (let x = step / 2; x < w; x += step) {
+                for (let y = step / 2; y < h; y += step) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.strokeStyle = '#F7D469';
+            ctx.lineWidth = Math.max(6, Math.round(border * 0.16));
+            ctx.strokeRect(border * 0.35, border * 0.35, w - border * 0.7, h - border * 0.7);
+
+            const topBand = Math.round(h * 0.13);
+            const bottomBand = Math.round(h * 0.12);
+            ctx.clearRect(border, topBand, w - border * 2, h - topBand - bottomBand);
+
+            ctx.strokeStyle = '#F7D469';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(border, topBand, w - border * 2, h - topBand - bottomBand);
+
+            drawStationeryDecorations(ctx, w, h, border, topBand, bottomBand);
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#F7D469';
+            ctx.font = `900 ${Math.round(Math.min(w, h) * 0.042)}px Montserrat, sans-serif`;
+            ctx.fillText('FIRST DAY OF SCHOOL 2027', w / 2, topBand * 0.62);
+            ctx.restore();
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `800 ${Math.round(Math.min(w, h) * 0.022)}px Inter, sans-serif`;
+            ctx.fillText('TADIKA AL FAQEH KIDZ  •  GENERASI HEBAT PINTAR SOLEH', w / 2, h - bottomBand * 0.42);
+            ctx.restore();
+
+            return c.toDataURL('image/png');
+        }
+
+        function loadImageFromDataUrl(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = (e) => reject(e);
+                img.src = dataUrl;
+            });
+        }
+
+        async function loadAllFrames() {
+            const dbFrames = await getFramesFromDB();
+            for (const id of Object.keys(FRAME_SPECS)) {
+                const dataUrl = dbFrames[id] || generateDefaultFrameCanvas(FRAME_SPECS[id]);
+                state.frameDataUrls[id] = dataUrl;
+                state.frames[id] = await loadImageFromDataUrl(dataUrl);
+                if (dbFrames[id]) {
+                    const el = document.getElementById(`statusFrame_${id}`);
+                    if (el) el.textContent = 'Bingkai rasmi dimuatkan ✓';
+                }
+            }
+
+            if (state.gasUrl) {
+                fetchFramesFromGAS();
+            }
+        }
+
+        async function fetchFramesFromGAS() {
+            if (!state.gasUrl) return;
+            const statusBadge = document.getElementById('frameSyncStatus');
+            statusBadge.textContent = 'Menyelaras bingkai...';
+            try {
+                const sep = state.gasUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${state.gasUrl}${sep}action=getFrames`);
+                if (!res.ok) throw new Error('Ralat rangkaian');
+                const data = await res.json();
+                if (data && data.frames) {
+                    let count = 0;
+                    for (const [id, urlOrBase64] of Object.entries(data.frames)) {
+                        if (FRAME_SPECS[id] && urlOrBase64) {
+                            state.frameDataUrls[id] = urlOrBase64;
+                            state.frames[id] = await loadImageFromDataUrl(urlOrBase64);
+                            await saveFrameToDB(id, urlOrBase64);
+                            const el = document.getElementById(`statusFrame_${id}`);
+                            if (el) el.textContent = 'Diselaraskan dari Drive ✓';
+                            count++;
+                        }
+                    }
+                    if (count > 0) showToast(`${count} bingkai rasmi dimuatkan dari Drive.`, 'success');
+                }
+                statusBadge.textContent = 'Bingkai diselaraskan';
+            } catch (err) {
+                statusBadge.textContent = 'Mod luar talian';
+                console.warn('GAS getFrames gagal:', err);
+            }
+        }
+
+        /**
+         * =====================================================================
+         * FLOOD-FILL LUTSINAR (Hanya ruang tengah putih, tidak sentuh lukisan)
+         * =====================================================================
+         */
+        function applyCenterWhiteFloodFill(img, targetW, targetH) {
+            const c = document.createElement('canvas');
+            c.width = targetW;
+            c.height = targetH;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            const imageData = ctx.getImageData(0, 0, targetW, targetH);
+            const data = imageData.data;
+
+            const isWhiteish = (idx) => {
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+                return a > 200 && r > 235 && g > 235 && b > 235;
+            };
+
+            const visited = new Uint8Array(targetW * targetH);
+            const startX = Math.floor(targetW / 2);
+            const startY = Math.floor(targetH / 2);
+            const startIdx = (startY * targetW + startX) * 4;
+
+            if (!isWhiteish(startIdx)) {
+                return c.toDataURL('image/png');
+            }
+
+            const stack = [[startX, startY]];
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                if (x < 0 || x >= targetW || y < 0 || y >= targetH) continue;
+                const pos = y * targetW + x;
+                if (visited[pos]) continue;
+                const idx = pos * 4;
+                if (!isWhiteish(idx)) continue;
+
+                visited[pos] = 1;
+                data[idx + 3] = 0;
+
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            return c.toDataURL('image/png');
+        }
+
+        /**
+         * =====================================================================
+         * KAMERA WebRTC & GELUNG RENDER KANVAS
+         * =====================================================================
+         */
+        function stopCameraStream() {
+            if (state.stream) {
+                state.stream.getTracks().forEach(t => t.stop());
+                state.stream = null;
+            }
+            state.isLiveCamActive = false;
+            document.getElementById('activeCameraStatus').textContent = state.staticImage ? 'Foto Dipilih' : 'Mod Simulasi';
+        }
+
+        async function startCamera() {
+            stopCameraStream();
+            state.staticImage = null;
+            const statusEl = document.getElementById('activeCameraStatus');
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Kamera tidak disokong');
+                }
+                const constraints = {
+                    video: {
+                        facingMode: state.facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 1280 }
+                    },
+                    audio: state.captureMode === 'video'
+                };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                state.stream = stream;
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = stream;
+                await video.play();
+                state.isLiveCamActive = true;
+                statusEl.textContent = state.facingMode === 'user' ? 'Kamera Depan Aktif' : 'Kamera Belakang Aktif';
+                showToast('Kamera langsung diaktifkan.', 'success');
+            } catch (err) {
+                state.isLiveCamActive = false;
+                statusEl.textContent = 'Mod Simulasi';
+                showToast('Tiada kamera fizikal dikesan — Mod Simulasi aktif.', 'warning');
+            }
+        }
+
+        function drawCoverImage(ctx, source, sw, sh, dw, dh, zoom = 1, mirror = false, panX = 0, panY = 0) {
+            ctx.save();
+            const offsetX = (panX / 100) * dw;
+            const offsetY = (panY / 100) * dh;
+            ctx.translate(dw / 2 + offsetX, dh / 2 + offsetY);
+            if (mirror) ctx.scale(-1, 1);
+            ctx.scale(zoom, zoom);
+
+            const srcRatio = sw / sh;
+            const dstRatio = dw / dh;
+            let drawW = dw, drawH = dh;
+            if (srcRatio > dstRatio) {
+                drawH = dh;
+                drawW = dh * srcRatio;
+            } else {
+                drawW = dw;
+                drawH = dw / srcRatio;
+            }
+            ctx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.restore();
+        }
+
+        function renderLoop() {
+            const spec = FRAME_SPECS[state.selectedFrameId];
+            const canvas = document.getElementById('previewCanvas');
+            if (canvas.width !== spec.width || canvas.height !== spec.height) {
+                canvas.width = spec.width;
+                canvas.height = spec.height;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (state.isLiveCamActive) {
+                const video = document.getElementById('cameraVideo');
+                if (video.readyState >= 2) {
+                    const isMirror = state.facingMode === 'user';
+                    drawCoverImage(ctx, video, video.videoWidth, video.videoHeight, canvas.width, canvas.height, state.zoomLevel, isMirror, state.panX, state.panY);
+                }
+            } else if (state.staticImage) {
+                drawCoverImage(ctx, state.staticImage, state.staticImage.width, state.staticImage.height, canvas.width, canvas.height, state.zoomLevel, false, state.panX, state.panY);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, '#dbeafe');
+                grad.addColorStop(1, '#fef3c7');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#062356';
+                ctx.font = `800 ${Math.round(canvas.width * 0.045)}px Inter, sans-serif`;
+                ctx.fillText('Senyum ke Kamera!', canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = `500 ${Math.round(canvas.width * 0.028)}px Inter, sans-serif`;
+                ctx.fillStyle = '#334155';
+                ctx.fillText('Tekan "Kamera Langsung" atau "Pilih Galeri"', canvas.width / 2, canvas.height / 2 + 28);
+                ctx.restore();
+            }
+
+            const frameImg = state.frames[state.selectedFrameId];
+            if (frameImg) {
+                ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
+            }
+
+            state.animationFrameId = requestAnimationFrame(renderLoop);
+        }
+
+        /**
+         * =====================================================================
+         * TANGKAP FOTO / RAKAM VIDEO & AUTO-SAVE
+         * =====================================================================
+         */
+        function generateFilename(ext) {
+            const type = state.captureMode === 'video' ? 'VIDEO' : 'FOTO';
+            const cleanBranch = state.selectedBranch.replace(/\s+/g, '');
+            const ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+            return `FirstDaySchool2027_${cleanBranch}_${type}_${ts}.${ext}`;
+        }
+
+        async function uploadToGASDrive(blob, filename, mimeType) {
+            if (!state.gasUrl) return;
+            try {
+                const reader = new FileReader();
+                reader.onloadend = async () => {
+                    const base64Data = reader.result.split(',')[1];
+                    const payload = {
+                        action: 'uploadMedia',
+                        branch: state.selectedBranch,
+                        filename,
+                        mimeType,
+                        data: base64Data
+                    };
+                    await fetch(state.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('Disimpan ke Google Drive cawangan.', 'success');
+                };
+                reader.readAsDataURL(blob);
+            } catch (err) {
+                console.warn('Auto-save Drive gagal:', err);
+            }
+        }
+
+        function showFlashEffect() {
+            const flash = document.getElementById('flashOverlay');
+            flash.classList.remove('hidden', 'camera-flash');
+            void flash.offsetWidth;
+            flash.classList.add('camera-flash');
+            setTimeout(() => flash.classList.add('hidden'), 480);
+        }
+
+        function runCountdownIfNeeded(callback) {
+            if (state.timerSec <= 0) {
+                callback();
+                return;
+            }
+            const overlay = document.getElementById('countdownOverlay');
+            const numEl = document.getElementById('countdownNumber');
+            let count = state.timerSec;
+            overlay.classList.remove('hidden');
+            numEl.textContent = count;
+            playBeep(700, 0.08);
+
+            const interval = setInterval(() => {
+                count--;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    overlay.classList.add('hidden');
+                    callback();
+                } else {
+                    numEl.textContent = count;
+                    playBeep(700, 0.08);
+                }
+            }, 1000);
+        }
+
+        async function executePhotoCapture(autoDownload = false) {
+            showFlashEffect();
+            playShutterSound();
+            const canvas = document.getElementById('previewCanvas');
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const filename = generateFilename('png');
+                await saveMediaToDB({
+                    type: 'photo',
+                    branch: state.selectedBranch,
+                    filename,
+                    blob,
+                    createdAt: Date.now()
+                });
+                updateGalleryBadge();
+                openResultModal(blob, 'photo', filename);
+                uploadToGASDrive(blob, filename, 'image/png');
+
+                if (autoDownload) {
+                    const dlUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = dlUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+                    showToast('Foto berjaya disimpan & dimuat turun!', 'success');
+                }
+            }, 'image/png');
+        }
+
+        function executeVideoRecording() {
+            const canvas = document.getElementById('previewCanvas');
+            const stream = canvas.captureStream(30);
+
+            if (state.stream) {
+                state.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+            }
+
+            state.recordedChunks = [];
+            const options = { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' };
+            try {
+                state.mediaRecorder = new MediaRecorder(stream, options);
+            } catch (e) {
+                state.mediaRecorder = new MediaRecorder(stream);
+            }
+
+            state.mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
+            };
+
+            state.mediaRecorder.onstop = async () => {
+                clearInterval(state.recIntervalId);
+                document.getElementById('recIndicator').classList.add('hidden');
+                const blob = new Blob(state.recordedChunks, { type: 'video/webm' });
+                const filename = generateFilename('webm');
+                await saveMediaToDB({
+                    type: 'video',
+                    branch: state.selectedBranch,
+                    filename,
+                    blob,
+                    createdAt: Date.now()
+                });
+                updateGalleryBadge();
+                openResultModal(blob, 'video', filename);
+                uploadToGASDrive(blob, filename, 'video/webm');
+            };
+
+            state.mediaRecorder.start();
+            const recIndicator = document.getElementById('recIndicator');
+            const recTimerText = document.getElementById('recTimerText');
+            recIndicator.classList.remove('hidden');
+
+            let elapsed = 0;
+            const maxSec = state.videoDurationSec;
+            recTimerText.textContent = `00:00 / 00:${String(maxSec).padStart(2, '0')}`;
+
+            state.recIntervalId = setInterval(() => {
+                elapsed++;
+                recTimerText.textContent = `00:${String(elapsed).padStart(2, '0')} / 00:${String(maxSec).padStart(2, '0')}`;
+                if (elapsed >= maxSec && state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+                    state.mediaRecorder.stop();
+                }
+            }, 1000);
+        }
+
+        function openResultModal(blob, type, filename) {
+            if (state.lastResultUrl) URL.revokeObjectURL(state.lastResultUrl);
+            state.lastResultBlob = blob;
+            state.lastResultUrl = URL.createObjectURL(blob);
+            state.lastResultFilename = filename;
+
+            const img = document.getElementById('resultImage');
+            const vid = document.getElementById('resultVideo');
+            document.getElementById('resultMetaText').textContent = `Cawangan ${state.selectedBranch} • ${filename}`;
+
+            if (type === 'video') {
+                img.classList.add('hidden');
+                vid.classList.remove('hidden');
+                vid.src = state.lastResultUrl;
+            } else {
+                vid.classList.add('hidden');
+                img.classList.remove('hidden');
+                img.src = state.lastResultUrl;
+            }
+            document.getElementById('resultModal').classList.remove('hidden');
+            showToast('Berjaya disimpan ke Galeri Sistem!', 'success');
+        }
+
+        /**
+         * =====================================================================
+         * GALERI SISTEM
+         * =====================================================================
+         */
+        async function updateGalleryBadge() {
+            const items = await getAllMediaFromDB();
+            document.getElementById('galleryCountBadge').textContent = items.length;
+        }
+
+        async function renderGallery() {
+            const container = document.getElementById('galleryGridContainer');
+            const filterBranch = document.getElementById('galleryBranchFilter').value;
+            const items = await getAllMediaFromDB();
+            const filtered = filterBranch === 'ALL' ? items : items.filter(i => i.branch === filterBranch);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-sm font-medium">Tiada foto atau video lagi bagi cawangan ini.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            filtered.forEach(item => {
+                const url = URL.createObjectURL(item.blob);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/5] bg-slate-900 flex items-center justify-center overflow-hidden">
+                        ${item.type === 'video'
+                            ? `<video src="${url}" controls class="w-full h-full object-cover"></video>`
+                            : `<img src="${url}" class="w-full h-full object-cover" alt="${item.filename}">`
+                        }
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#062356]/85 text-[#F7D469] text-[10px] font-bold">${item.branch}</span>
+                    </div>
+                    <div class="p-2 flex items-center justify-between gap-1">
+                        <span class="text-[10px] text-slate-500 truncate">${item.filename}</span>
+                        <a href="${url}" download="${item.filename}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-[#062356] hover:text-white text-[#062356] transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        /**
+         * =====================================================================
+         * INISIALISASI EVENT LISTENER & STARTUP
+         * =====================================================================
+         */
+        function bindEvents() {
+            // Pilih Cawangan
+            document.getElementById('branchSelect').addEventListener('change', (e) => {
+                state.selectedBranch = e.target.value;
+                document.getElementById('activeBranchBadge').textContent = `Cawangan: ${state.selectedBranch}`;
+            });
+
+            // Penukar Mod Foto / Video
+            const modePhotoBtn = document.getElementById('modePhotoBtn');
+            const modeVideoBtn = document.getElementById('modeVideoBtn');
+            const durSelect = document.getElementById('videoDurationSelect');
+            const capText = document.getElementById('btnCaptureText');
+            const capIcon = document.getElementById('btnCaptureIcon');
+
+            modePhotoBtn.addEventListener('click', () => {
+                state.captureMode = 'photo';
+                modePhotoBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-[#062356] text-white shadow-sm transition';
+                modeVideoBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 hover:text-[#062356] transition';
+                durSelect.classList.add('hidden');
+                capText.textContent = 'SNAP FOTO';
+                capIcon.setAttribute('data-lucide', 'camera');
+                lucide.createIcons();
+            });
+
+            modeVideoBtn.addEventListener('click', () => {
+                state.captureMode = 'video';
+                modeVideoBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-[#E31E24] text-white shadow-sm transition';
+                modePhotoBtn.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-600 hover:text-[#062356] transition';
+                durSelect.classList.remove('hidden');
+                capText.textContent = `RAKAM VIDEO (${state.videoDurationSec}s)`;
+                capIcon.setAttribute('data-lucide', 'video');
+                lucide.createIcons();
+            });
+
+            durSelect.addEventListener('change', (e) => {
+                state.videoDurationSec = parseInt(e.target.value, 10);
+                if (state.captureMode === 'video') {
+                    capText.textContent = `RAKAM VIDEO (${state.videoDurationSec}s)`;
+                }
+            });
+
+            // Grid 2x2 Pilih Saiz Bingkai
+            document.querySelectorAll('.frame-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-frame-id');
+                    state.selectedFrameId = id;
+                    document.querySelectorAll('.frame-option').forEach(b => {
+                        b.classList.remove('border-[#062356]', 'bg-blue-50/50');
+                        b.classList.add('border-slate-200', 'bg-white');
+                    });
+                    btn.classList.add('border-[#062356]', 'bg-blue-50/50');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+
+                    const spec = FRAME_SPECS[id];
+                    document.getElementById('viewfinderWrapper').style.aspectRatio = `${spec.width} / ${spec.height}`;
+                });
+            });
+
+            // Zum, Pemasa & Tukar Kamera
+            const zoomSlider = document.getElementById('zoomSlider');
+            const panYSlider = document.getElementById('panYSlider');
+            const btnResetAdjust = document.getElementById('btnResetAdjust');
+            const previewCanvas = document.getElementById('previewCanvas');
+
+            if (zoomSlider) {
+                zoomSlider.addEventListener('input', (e) => {
+                    state.zoomLevel = parseFloat(e.target.value);
+                    document.getElementById('zoomValueLabel').textContent = `${state.zoomLevel.toFixed(1)}x`;
+                });
+            }
+
+            if (panYSlider) {
+                panYSlider.addEventListener('input', (e) => {
+                    state.panY = parseFloat(e.target.value);
+                    document.getElementById('panYValueLabel').textContent = `${Math.round(state.panY)}%`;
+                });
+            }
+
+            if (btnResetAdjust) {
+                btnResetAdjust.addEventListener('click', () => {
+                    state.zoomLevel = 1.0;
+                    state.panX = 0;
+                    state.panY = 0;
+                    if (zoomSlider) zoomSlider.value = '1';
+                    if (panYSlider) panYSlider.value = '0';
+                    document.getElementById('zoomValueLabel').textContent = '1.0x';
+                    document.getElementById('panYValueLabel').textContent = '0%';
+                });
+            }
+
+            // Seret (Drag) gambar terus di atas kanvas untuk laras posisi
+            if (previewCanvas) {
+                previewCanvas.style.cursor = 'grab';
+                previewCanvas.style.touchAction = 'none';
+
+                const startDrag = (clientX, clientY) => {
+                    state.isDragging = true;
+                    state.dragStartX = clientX;
+                    state.dragStartY = clientY;
+                    state.dragStartPanX = state.panX;
+                    state.dragStartPanY = state.panY;
+                    previewCanvas.style.cursor = 'grabbing';
+                };
+
+                const moveDrag = (clientX, clientY) => {
+                    if (!state.isDragging) return;
+                    const rect = previewCanvas.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const dxPct = ((clientX - state.dragStartX) / rect.width) * 100;
+                    const dyPct = ((clientY - state.dragStartY) / rect.height) * 100;
+                    state.panX = Math.max(-50, Math.min(50, state.dragStartPanX + dxPct));
+                    state.panY = Math.max(-50, Math.min(50, state.dragStartPanY + dyPct));
+                    if (panYSlider) panYSlider.value = String(Math.round(state.panY));
+                    const labelY = document.getElementById('panYValueLabel');
+                    if (labelY) labelY.textContent = `${Math.round(state.panY)}%`;
+                };
+
+                const endDrag = () => {
+                    state.isDragging = false;
+                    previewCanvas.style.cursor = 'grab';
+                };
+
+                previewCanvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+                window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+                window.addEventListener('mouseup', endDrag);
+
+                previewCanvas.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                previewCanvas.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 1 && state.isDragging) {
+                        e.preventDefault();
+                        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: false });
+                previewCanvas.addEventListener('touchend', endDrag);
+            }
+
+            document.getElementById('btnTimerCycle').addEventListener('click', () => {
+                const cycle = [0, 3, 5];
+                const next = cycle[(cycle.indexOf(state.timerSec) + 1) % cycle.length];
+                state.timerSec = next;
+                document.getElementById('timerLabel').textContent = `${next}s`;
+                showToast(`Pemasa ditetapkan kepada ${next} saat.`, 'info');
+            });
+
+            document.getElementById('btnSwitchCamera').addEventListener('click', () => {
+                state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+                if (state.isLiveCamActive) startCamera();
+                else showToast(`Mod kamera ditukar ke ${state.facingMode === 'user' ? 'Depan' : 'Belakang'}.`, 'info');
+            });
+
+            document.getElementById('btnStartLiveCam').addEventListener('click', startCamera);
+
+            // Pilih fail dari kamera peranti / galeri
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                stopCameraStream();
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    state.staticImage = await loadImageFromDataUrl(ev.target.result);
+                    document.getElementById('activeCameraStatus').textContent = 'Foto Dimuatkan';
+                    showToast('Foto berjaya dimuatkan ke dalam bingkai.', 'success');
+                };
+                reader.readAsDataURL(file);
+            };
+            document.getElementById('inputDeviceCamera').addEventListener('change', handleImageUpload);
+            document.getElementById('inputGalleryFile').addEventListener('change', handleImageUpload);
+
+            // Butang Tangkap Utama
+            document.getElementById('btnCapture').addEventListener('click', () => {
+                runCountdownIfNeeded(() => {
+                    if (state.captureMode === 'video') {
+                        executeVideoRecording();
+                    } else {
+                        executePhotoCapture(false);
+                    }
+                });
+            });
+
+            // Butang Simpan & Muat Turun Terus
+            document.getElementById('btnQuickSave').addEventListener('click', () => {
+                executePhotoCapture(true);
+            });
+
+            // Modal Hasil
+            document.getElementById('btnCloseResult').addEventListener('click', () => {
+                document.getElementById('resultModal').classList.add('hidden');
+            });
+            document.getElementById('btnRetakeResult').addEventListener('click', () => {
+                document.getElementById('resultModal').classList.add('hidden');
+            });
+            document.getElementById('btnDownloadResult').addEventListener('click', () => {
+                if (!state.lastResultUrl) return;
+                const a = document.createElement('a');
+                a.href = state.lastResultUrl;
+                a.download = state.lastResultFilename;
+                a.click();
+            });
+
+            // Modal Galeri
+            document.getElementById('btnOpenGallery').addEventListener('click', () => {
+                renderGallery();
+                document.getElementById('galleryModal').classList.remove('hidden');
+            });
+            document.getElementById('btnCloseGallery').addEventListener('click', () => {
+                document.getElementById('galleryModal').classList.add('hidden');
+            });
+            document.getElementById('galleryBranchFilter').addEventListener('change', renderGallery);
+
+            // Akses Admin (PIN 961396)
+            document.getElementById('btnAdminLock').addEventListener('click', () => {
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminPinModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            });
+            document.getElementById('btnCancelPin').addEventListener('click', () => {
+                document.getElementById('adminPinModal').classList.add('hidden');
+            });
+            document.getElementById('btnSubmitPin').addEventListener('click', () => {
+                const pin = document.getElementById('adminPinInput').value.trim();
+                if (pin === ADMIN_PIN) {
+                    document.getElementById('adminPinModal').classList.add('hidden');
+                    document.getElementById('adminGasUrlInput').value = state.gasUrl;
+                    document.getElementById('adminPanelModal').classList.remove('hidden');
+                    showToast('Selamat datang ke Mod Admin!', 'success');
+                } else {
+                    showToast('PIN Admin tidak sah.', 'error');
+                }
+            });
+            document.getElementById('btnCloseAdminPanel').addEventListener('click', () => {
+                document.getElementById('adminPanelModal').classList.add('hidden');
+            });
+
+            // Admin: Simpan URL GAS & Salin Pautan Rasmi
+            document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+                const url = document.getElementById('adminGasUrlInput').value.trim();
+                state.gasUrl = url;
+                localStorage.setItem('afq_gas_url', url);
+                showToast('URL GAS disimpan.', 'success');
+                fetchFramesFromGAS();
+            });
+
+            document.getElementById('btnCopyShareLink').addEventListener('click', () => {
+                const url = document.getElementById('adminGasUrlInput').value.trim() || state.gasUrl;
+                const shareUrl = `${window.location.origin}${window.location.pathname}?gas=${encodeURIComponent(url)}`;
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                tempInput.remove();
+                showToast('Pautan rasmi pengguna (?gas=...) telah disalin!', 'success');
+            });
+
+            // Admin: Muat Naik Bingkai Berasingan
+            document.querySelectorAll('.single-frame-input').forEach(input => {
+                input.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    const frameId = input.getAttribute('data-upload-frame');
+                    if (!file || !frameId) return;
+                    await processUploadedFrame(file, frameId);
+                });
+            });
+
+            // Admin: Muat Naik 4 Bingkai Sekaligus (Auto-padan nisbah aspek)
+            document.getElementById('inputBulkFrames').addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files);
+                if (!files.length) return;
+                for (const file of files) {
+                    const img = await new Promise(res => {
+                        const r = new FileReader();
+                        r.onload = async (ev) => res(await loadImageFromDataUrl(ev.target.result));
+                        r.readAsDataURL(file);
+                    });
+                    const ratio = img.width / img.height;
+                    let bestId = 'p45';
+                    let minDiff = Infinity;
+                    for (const [id, spec] of Object.entries(FRAME_SPECS)) {
+                        const diff = Math.abs(ratio - spec.ratio);
+                        if (diff < minDiff) { minDiff = diff; bestId = id; }
+                    }
+                    await processUploadedFrame(file, bestId);
+                }
+                showToast(`${files.length} bingkai berjaya dipadankan & dimuat naik.`, 'success');
+            });
+
+            // Admin: Simpan Bingkai ke Google Drive (_FRAMES)
+            document.getElementById('btnSyncFramesToDrive').addEventListener('click', async () => {
+                if (!state.gasUrl) {
+                    showToast('Sila masukkan URL GAS terlebih dahulu.', 'warning');
+                    return;
+                }
+                try {
+                    await fetch(state.gasUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: 'saveFrames',
+                            folder: '_FRAMES',
+                            frames: state.frameDataUrls
+                        })
+                    });
+                    showToast('Semua bingkai dihantar ke folder _FRAMES di Google Drive.', 'success');
+                } catch (err) {
+                    showToast('Gagal menghantar bingkai ke Drive.', 'error');
+                }
+            });
+
+            // Bersihkan stream semasa tutup halaman
+            window.addEventListener('beforeunload', () => {
+                stopCameraStream();
+                if (state.animationFrameId) cancelAnimationFrame(state.animationFrameId);
+                if (state.lastResultUrl) URL.revokeObjectURL(state.lastResultUrl);
+            });
+        }
+
+        async function processUploadedFrame(file, frameId) {
+            const spec = FRAME_SPECS[frameId];
+            const useFloodFill = document.getElementById('chkFloodFill').checked;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                const rawImg = await loadImageFromDataUrl(ev.target.result);
+                let finalDataUrl;
+                if (useFloodFill) {
+                    finalDataUrl = applyCenterWhiteFloodFill(rawImg, spec.width, spec.height);
+                } else {
+                    const c = document.createElement('canvas');
+                    c.width = spec.width; c.height = spec.height;
+                    c.getContext('2d').drawImage(rawImg, 0, 0, spec.width, spec.height);
+                    finalDataUrl = c.toDataURL('image/png');
+                }
+                state.frameDataUrls[frameId] = finalDataUrl;
+                state.frames[frameId] = await loadImageFromDataUrl(finalDataUrl);
+                await saveFrameToDB(frameId, finalDataUrl);
+                const statusEl = document.getElementById(`statusFrame_${frameId}`);
+                if (statusEl) statusEl.textContent = 'Bingkai tersuai aktif ✓';
+                showToast(`Bingkai ${spec.label} dikemaskini.`, 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.onload = async function () {
+            lucide.createIcons();
+
+            // Baca parameter ?gas= daripada URL atau localStorage
+            const params = new URLSearchParams(window.location.search);
+            const urlGas = params.get('gas');
+            state.gasUrl = urlGas || localStorage.getItem('afq_gas_url') || DEFAULT_GAS_URL;
+            if (urlGas) localStorage.setItem('afq_gas_url', urlGas);
+
+            await initIndexedDB();
+            await loadAllFrames();
+            await updateGalleryBadge();
+            bindEvents();
+            renderLoop();
+        };
+    </script>
+</body>
+</html>
