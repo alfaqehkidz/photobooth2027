@@ -129,13 +129,13 @@
 
     <!-- HEADER RASMI -->
     <header class="w-full bg-white/90 backdrop-blur-md border-b border-blue-900/10 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Identiti Kiri: Logo & Slogan -->
-            <div class="flex flex-col">
-                <div class="afq-logo text-2xl sm:text-3xl md:text-4xl select-none">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+            <!-- Identiti Kiri: Logo & Slogan (Responsif & Lebih Kecil) -->
+            <div class="flex flex-col shrink-0">
+                <div class="afq-logo text-lg sm:text-xl md:text-2xl select-none leading-none">
                     ALFAQEH K<span class="dot-i">ı</span>DZ
                 </div>
-                <div class="afq-slogan text-[8px] sm:text-[10px] md:text-xs mt-0.5 select-none">
+                <div class="afq-slogan text-[6.5px] sm:text-[8px] md:text-[9px] tracking-[0.16em] sm:tracking-[0.2em] mt-0.5 select-none">
                     GENERASI HEBAT PINTAR SOLEH
                 </div>
             </div>
@@ -956,19 +956,30 @@
             statusBadge.textContent = 'Menyelaras bingkai...';
             try {
                 const sep = state.gasUrl.includes('?') ? '&' : '?';
-                const res = await fetch(`${state.gasUrl}${sep}action=getFrames`);
+                const res = await fetch(`${state.gasUrl}${sep}action=getFrames`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
                 if (!res.ok) throw new Error('Ralat rangkaian');
                 const data = await res.json();
-                if (data && data.frames) {
+                if (data && data.status === 'ok' && data.frames) {
                     let count = 0;
                     for (const [id, urlOrBase64] of Object.entries(data.frames)) {
                         if (FRAME_SPECS[id] && urlOrBase64) {
-                            state.frameDataUrls[id] = urlOrBase64;
-                            state.frames[id] = await loadImageFromDataUrl(urlOrBase64);
-                            await saveFrameToDB(id, urlOrBase64);
-                            const el = document.getElementById(`statusFrame_${id}`);
-                            if (el) el.textContent = 'Diselaraskan dari Drive ✓';
-                            count++;
+                            try {
+                                const rawImg = await loadImageFromDataUrl(urlOrBase64);
+                                const spec = FRAME_SPECS[id];
+                                const processedUrl = applyCenterWhiteFloodFill(rawImg, spec.width, spec.height);
+                                const img = await loadImageFromDataUrl(processedUrl);
+                                state.frameDataUrls[id] = processedUrl;
+                                state.frames[id] = img;
+                                await saveFrameToDB(id, processedUrl);
+                                const el = document.getElementById(`statusFrame_${id}`);
+                                if (el) el.textContent = 'Diselaraskan dari Drive ✓';
+                                count++;
+                            } catch (imgErr) {
+                                console.warn(`Gagal memuat imej bingkai ${id}:`, imgErr);
+                            }
                         }
                     }
                     if (count > 0) showToast(`${count} bingkai rasmi dimuatkan dari Drive.`, 'success');
@@ -1048,11 +1059,11 @@
             const statusEl = document.getElementById('activeCameraStatus');
             try {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    throw new Error('Kamera tidak disokong');
+                    throw new Error('Pelayar atau sambungan ini tidak menyokong kamera WebRTC. Sila guna https:// atau butang Kamera Peranti.');
                 }
                 const constraints = {
                     video: {
-                        facingMode: state.facingMode,
+                        facingMode: { ideal: state.facingMode },
                         width: { ideal: 1280 },
                         height: { ideal: 1280 }
                     },
@@ -1069,7 +1080,11 @@
             } catch (err) {
                 state.isLiveCamActive = false;
                 statusEl.textContent = 'Mod Simulasi';
-                showToast('Tiada kamera fizikal dikesan — Mod Simulasi aktif.', 'warning');
+                const errMsg = err && err.name === 'NotAllowedError'
+                    ? 'Akses kamera disekat — benarkan kebenaran kamera di pelayar.'
+                    : 'Kamera langsung tidak tersedia — guna butang "Kamera Peranti".';
+                showToast(errMsg, 'warning');
+                console.warn('Ralat startCamera:', err);
             }
         }
 
